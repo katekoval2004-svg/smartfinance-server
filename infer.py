@@ -143,8 +143,11 @@ def read_with_claude(content, model_name=DEFAULT_MODEL):
     api_key = os.getenv("ANTHROPIC_API_KEY")
     if not api_key:
         raise RuntimeError("Немає ANTHROPIC_API_KEY — перевір ai.env поряд з infer.py")
+    # Міркування (thinking) вимкнено: на читанні фрагментів воно не підвищує точність,
+    # але на окремих чеках подовжує обробку понад 60 с і здорожує її (МКР, підрозділ 4.6).
     msg = anthropic.Anthropic(api_key=api_key, timeout=280, max_retries=1).messages.create(
         model=model_name, max_tokens=8192,
+        thinking={"type": "disabled"},
         messages=[{"role": "user", "content": content}])
     text = "".join(x.text for x in msg.content if x.type == "text").strip()
     s = text[text.find("{"): text.rfind("}")+1]
